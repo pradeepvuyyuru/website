@@ -1,40 +1,25 @@
-import type { NextApiRequest, NextApiResponse } from 'next';
-import emailjs from '@emailjs/browser';
+import { NextResponse } from "next/server";
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ message: 'Method Not Allowed' });
+export async function POST(request: Request) {
+  let body: unknown;
+  try { body = await request.json(); }
+  catch { return NextResponse.json({ message: "Invalid JSON" }, { status: 400 }); }
+  if (!body || typeof body !== "object") return NextResponse.json({ message: "Invalid message" }, { status: 400 });
+  const { name, email, message } = body as Record<string, unknown>;
+  if (typeof name !== "string" || !name.trim() || name.length > 120 || typeof email !== "string" || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || typeof message !== "string" || !message.trim() || message.length > 5000) {
+    return NextResponse.json({ message: "Please provide a valid name, email, and message." }, { status: 400 });
   }
-
-  const { name, email, message, subject } = req.body;
-
-  // Validate request body
-  if (!name || !email || !message || !subject) {
-    return res.status(400).json({ message: 'Missing required fields' });
-  }
-
-  const SERVICE_ID = process.env.EMAILJS_SERVICE_ID;
-  const TEMPLATE_ID = process.env.EMAILJS_TEMPLATE_ID;
-  const PUBLIC_KEY = process.env.EMAILJS_PUBLIC_KEY;
-
-  if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY) {
-    console.error('EmailJS environment variables not set');
-    return res.status(500).json({ message: 'Server configuration error' });
-  }
-
-  const templateParams = {
-    name,
-    email,
-    message,
-    subject,
-  };
-
+  const service = process.env.EMAILJS_SERVICE_ID;
+  const template = process.env.EMAILJS_TEMPLATE_ID;
+  const key = process.env.EMAILJS_PUBLIC_KEY;
+  if (!service || !template || !key) return NextResponse.json({ message: "Email is unavailable. Please contact me directly." }, { status: 503 });
   try {
-    // @ts-ignore
-    await emailjs.send(SERVICE_ID, TEMPLATE_ID, templateParams, PUBLIC_KEY);
-    res.status(200).json({ message: 'Email sent successfully' });
-  } catch (error) {
-    console.error('FAILED...', error);
-    res.status(500).json({ message: 'Failed to send email' });
-  }
+    const response = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ service_id: service, template_id: template, user_id: key, ...(process.env.EMAILJS_PRIVATE_KEY ? { accessToken: process.env.EMAILJS_PRIVATE_KEY } : {}), template_params: { name: name.trim(), email: email.trim(), message: message.trim(), subject: "New portfolio inquiry" } }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) return NextResponse.json({ message: "Could not send message. Please try email instead." }, { status: 502 });
+    return NextResponse.json({ message: "Message sent" });
+  } catch { return NextResponse.json({ message: "Email service unavailable" }, { status: 502 }); }
 }

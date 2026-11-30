@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pradeep Vuyyuru — Software & Security
 
-## Getting Started
+An editorial, responsive portfolio built with Next.js 16, React 19, TypeScript, and Framer Motion. Content follows the supplied November 2026 résumé.
 
-First, run the development server:
+## Run locally
 
-```bash
+```sh
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open the local URL printed by Next.js, normally http://localhost:3000. Dependencies are already installed in the Developer checkout. `npm run build` creates the production build; `npm start` serves it.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `src/components/Portfolio.tsx`: current one-page portfolio, native section links, project diagrams/disclosures, and contact actions.
+- `src/components/HeroArtwork.tsx`: original scalable systems illustration, rendered in SVG.
+- `src/app/portfolio-content.ts`: typed résumé-backed projects, experience, education, and skills.
+- `src/app/globals.css`: canonical visual tokens, layout, responsive states, and accessibility preferences.
+- `src/app/layout.tsx`: metadata and self-hosted Archivo / Instrument Sans / IBM Plex Mono.
+- `public/resume.pdf`: supplied Pradeep Vuyyuru résumé. Replace alongside content updates.
+- `public/fonts`: open-source font files and their OFL licenses.
+- `DESIGN.md`: design direction, references, token ownership, and interaction decisions.
 
-## Learn More
+The page uses native document scrolling with Work, Experience, About, and Contact anchors. All four projects are visible; each includes an inline disclosure for technical detail. Keyboard focus and system reduced-motion preferences are supported. Diagrams are explanatory illustrations rather than live telemetry. Contact uses direct email, LinkedIn, GitHub, and a clipboard action with failure feedback.
 
-To learn more about Next.js, take a look at the following resources:
+Earlier portfolio components and content remain in the repository as reference and are not imported into the current page. The legacy contact form and validated EmailJS endpoint remain intact but are not used by the current UI. No real email is sent during verification.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Verification
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```sh
+npx tsc --noEmit --incremental false
+npx eslint src/components/Portfolio.tsx src/app/portfolio-content.ts src/app/page.tsx src/app/layout.tsx
+npm run build
+```
 
-## Deploy on Vercel
+The repository-wide lint also includes legacy components; their pre-existing findings are separate from the current portfolio.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Design references
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Research informed the restraint, content hierarchy, and purposeful motion; the layout and project diagrams are original to this portfolio.
+
+- https://paco.me/writing/redesign-2021
+- https://rauno.me/
+- https://emilkowal.ski/
+- https://emilkowal.ski/ui/you-dont-need-animations
+- https://motion.dev/docs/react-accessibility
+
+## Hosting
+
+This remains the existing local Next.js project, including its server endpoint. It has not been migrated to another hosting service or published as part of the redesign. Use a Next.js-capable host for production.
